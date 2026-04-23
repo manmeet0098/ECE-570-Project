@@ -1,0 +1,68 @@
+**ECE 57000 — Course Project, Purdue University**
+**Author:** Manmeet Singh Dang
+
+## Overview
+
+This project reproduces and extends Leviathan, Yaniv. (2025), "Prompt Repetition Improves Non-Reasoning LLMs" (arXiv:2512.14982).
+The core claim of the paper is that repeating the input prompt (`<QUERY><QUERY>`) improves LLM accuracy on reasoning benchmarks 
+without increasing output length or latency. We reproduce this finding on ARC-Challenge using GPT-4o-mini, then extend it with a partial repetition 
+study: repeating only the answer choices or only the question to isolate which component drives the gain.
+
+
+Script: `run_final_experiments.py`
+
+Conditions:
+- `Baseline` — standard single prompt
+- `Full Repeat` — full prompt repeated (`<QUERY><QUERY>`)
+- `Options-Only` — only the answer choices repeated
+- `Question-Only` — only the question repeated
+- `Padding` — baseline padded with dots to match length of full repeat (control)
+
+Orderings:
+- `Options-First` — answer choices appear before the question (harder)
+- `Question-First` — question appears before answer choices (standard)
+
+After evaluation, three McNemar significance tests are run and raw per-question results are saved to `results_final.json`.
+
+Dependencies:
+pip install openai datasets
+
+
+## Setup & Running
+
+1. Set your OpenAI API key:**
+
+export OPENAI_API_KEY=your_key_here
+
+2. Run the experiment:**
+
+python run_final_experiments.py
+
+3. Expected output: (similar format, might change a little)
+
+Running options-first conditions (5 conditions × 100 questions)...
+───────────────────────────────────────────────────────
+  Options-First Ordering
+───────────────────────────────────────────────────────
+  Baseline             75.0%           
+  Full Repeat          84.0%  Δ=+9.0pp
+  Question-Only        78.0%  Δ=+3.0pp
+  Options-Only         82.0%  Δ=+7.0pp
+  Padding              73.0%  Δ=-2.0pp
+
+Dataset
+
+ARC-Challenge is downloaded automatically via HuggingFace:
+
+load_dataset("allenai/ai2_arc", "ARC-Challenge", split="test")
+
+No manual download required. 100 questions are sampled from the test split using `random.seed(42)` for reproducibility.
+
+Code Details:
+Overall experimental design and partial repetition hypothesis extracted from based on the paper cited.
+The code was written by me with assistance from OPENAI Docs (https://developers.openai.com/api/docs/quickstart) on setting up and performing API Calls
+Lines 9, 11, 12 and 31 - 39 are based on this documentation.
+
+Lines 18 to 20 on ARC Dataset Setup were taken from Google Search.
+LLM assistance (Claude) was used for debugging code and printing it beautifully.
+McNemar Code function was implemented with help from Claude Code.
